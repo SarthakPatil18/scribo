@@ -143,7 +143,7 @@ function pillLabel(status: Pill): string {
   }
 }
 
-export default function CanvasBoard() {
+export default function CanvasBoard({ licenseKey }: { licenseKey?: string }) {
   const editorRef = useRef<Editor | null>(null);
   const markRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -598,6 +598,7 @@ export default function CanvasBoard() {
     >
       <div className={styles.stage}>
         <Tldraw
+          licenseKey={licenseKey || undefined}
           onMount={onMount}
           colorScheme="light"
           autoFocus

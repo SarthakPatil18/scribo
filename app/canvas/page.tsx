@@ -1,23 +1,9 @@
-"use client";
-
-import dynamic from "next/dynamic";
-
-const CanvasBoard = dynamic(() => import("@/components/CanvasBoard"), {
-  ssr: false,
-  loading: () => (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "grid",
-        placeItems: "center",
-        fontFamily: "ui-sans-serif, system-ui, sans-serif",
-      }}
-    >
-      Opening the canvas…
-    </div>
-  ),
-});
+import CanvasClient from "./canvas-client";
 
 export default function CanvasPage() {
-  return <CanvasBoard />;
+  const licenseKey =
+    process.env.TLDRAW_LICENSE_KEY ||
+    process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY ||
+    "";
+  return <CanvasClient licenseKey={licenseKey} />;
 }
