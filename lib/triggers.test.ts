@@ -42,5 +42,49 @@ assert.deepEqual(analyzeTranscript("this is equal to", false), {
 assert.equal(modeFromTranscript("please explain this"), "explain");
 assert.equal(modeFromTranscript("solve for x"), "solve");
 assert.equal(modeFromTranscript("2 + 3 ="), "complete");
+assert.equal(modeFromTranscript("give me a hint"), "hint");
+assert.equal(modeFromTranscript("check my work"), "check");
+assert.equal(modeFromTranscript("check 2 + 3 ="), "complete");
+
+assert.deepEqual(analyzeTranscript("scribo", true), { action: "note" });
+assert.deepEqual(analyzeTranscript("um okay", true), { action: "ignore" });
+assert.deepEqual(analyzeTranscript("hint", false), { action: "ignore" });
+assert.deepEqual(analyzeTranscript("check this", false), { action: "ignore" });
+assert.deepEqual(analyzeTranscript("how do I do this", true), {
+  action: "agent",
+  mode: "solve",
+});
+assert.deepEqual(analyzeTranscript("can you do this", true), {
+  action: "agent",
+  mode: "solve",
+});
+assert.deepEqual(analyzeTranscript("tell me the derivative", true), {
+  action: "agent",
+  mode: "solve",
+});
+assert.deepEqual(analyzeTranscript("give me a hint", true), {
+  action: "agent",
+  mode: "hint",
+});
+assert.deepEqual(analyzeTranscript("hint", true), {
+  action: "agent",
+  mode: "hint",
+});
+assert.deepEqual(analyzeTranscript("check my work", true), {
+  action: "agent",
+  mode: "check",
+});
+assert.deepEqual(analyzeTranscript("Scribo, hint", false), {
+  action: "agent",
+  mode: "hint",
+});
+assert.deepEqual(analyzeTranscript("Scribo, check this", false), {
+  action: "agent",
+  mode: "check",
+});
+assert.deepEqual(analyzeTranscript("check 2 plus 3 is equal to", false), {
+  action: "agent",
+  mode: "complete",
+});
 
 console.log("triggers ok");

@@ -32,9 +32,11 @@ A sample worksheet ships at `public/sample-math.pdf`. Rebuild it with `npm run s
 2. Drag a box around one question. A rough selection is enough.
 3. Say “Scribo, help me solve this”, or type that and press Enter.
 
-Printed questions get the working to the right. Handwriting gets it underneath. “Scribo, explain this” gives a short explanation instead of a full solution. Saying only “Scribo” leaves a listening note and does not call the model.
+Printed questions get the working to the right. Handwriting gets it underneath. “Scribo, explain this” gives a short explanation instead of a full solution. “Scribo, hint” gives only the next step. “Scribo, check this” says whether the work is right and what to fix, without writing out a full solution. Saying only “Scribo” leaves a listening note and does not call the model. With a question selected, a real request is enough.
 
-The microphone starts on. Mute it with the mic button. Typing still works while it is muted. Read aloud speaks the answer once it exists. Turn that off with the same button.
+The board stays in this browser. A refresh keeps the page.
+
+The microphone starts on. Mute it with the mic button. Typing still works while it is muted. Read aloud speaks the answer once it exists. If voice fails, the steps still land on the board and a short note says voice is unavailable. Turn read aloud off with the same button.
 
 Finish a line with an equals sign and Scribo writes the missing value there. `2 + 3 =`, a drawn equals mark, or “two plus three is equal to” all do this.
 

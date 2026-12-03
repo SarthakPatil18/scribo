@@ -1,8 +1,12 @@
 import { agentNameVariants } from "./agent-name";
 import type { AgentMode } from "./types";
 
-const ACTION_RE = /help|solve|explain|what is this/i;
 const EXPLAIN_RE = /explain|what is this/i;
+const HINT_RE = /\bhint\b/i;
+const CHECK_RE = /\bcheck\b/i;
+/** A selected shape plus one of these is a request, even without the wake name. */
+const REQUEST_RE =
+  /\?|\b(?:help|solve|explain|hint|check|finish|answer|question|why|how|what|simplify|factor|expand|calculate|compute|find|show|stuck|confused|continue|next|integrate|derivative|differentiate|graph|plot|evaluate|prove|sketch|convert|limit|equation)\b|\bdo (?:this|it|that|the|question)\b/i;
 const EQUALS_TAIL = /(?:is equal to|equals to|equal to|equals)\s*[.!?]*$/i;
 const MATH_WORD =
   /\d|plus|minus|times|multiplied|divided|over|half|squared|\bx\b|\by\b|\badd\b|subtract|sum|product|power|fraction/;
@@ -37,7 +41,24 @@ export function isEqualsCompletion(raw: string): boolean {
 
 export function modeFromTranscript(transcript: string): AgentMode {
   if (isEqualsCompletion(transcript)) return "complete";
+  if (HINT_RE.test(transcript)) return "hint";
+  if (CHECK_RE.test(transcript)) return "check";
   return EXPLAIN_RE.test(transcript) ? "explain" : "solve";
+}
+
+function restAfterName(transcript: string): string {
+  return transcript
+    .replace(namePattern(), " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Enough of a question to run the agent when shapes are already selected. */
+function isRequest(text: string): boolean {
+  if (!text || FILLER.test(text)) return false;
+  if (REQUEST_RE.test(text) || MATH_WORD.test(text)) return true;
+  return text.split(/\s+/).filter(Boolean).length >= 4;
 }
 
 /**
@@ -54,22 +75,16 @@ export function analyzeTranscript(
     return { action: "agent", mode: "complete" };
   }
 
-  const nameRe = namePattern();
-  const hasName = nameRe.test(transcript);
-  const hasAction = ACTION_RE.test(transcript);
+  const hasName = namePattern().test(transcript);
+  const rest = restAfterName(transcript);
+  const meaningful = rest.length > 0 && !FILLER.test(rest);
 
   if (hasName) {
-    const rest = transcript
-      .replace(nameRe, " ")
-      .replace(/[^a-z0-9\s]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    const actionable = rest.length > 0 && !FILLER.test(rest);
-    if (!actionable && !hasAction) return { action: "note" };
+    if (!meaningful) return { action: "note" };
     return { action: "agent", mode: modeFromTranscript(transcript) };
   }
 
-  if (hasSelection && hasAction) {
+  if (hasSelection && isRequest(rest)) {
     return { action: "agent", mode: modeFromTranscript(transcript) };
   }
 

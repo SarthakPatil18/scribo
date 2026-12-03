@@ -76,14 +76,15 @@ function audioContext(): AudioContext {
   return audioCtx;
 }
 
-function playClip(blob: Blob): Promise<void> {
+function playClip(blob: Blob): Promise<boolean> {
   const ctx = audioContext();
   return new Promise((resolve) => {
     let settled = false;
-    const finish = () => {
+    let started = false;
+    const finish = (ok: boolean) => {
       if (settled) return;
       settled = true;
-      resolve();
+      resolve(ok);
     };
     void (async () => {
       try {
@@ -93,32 +94,33 @@ function playClip(blob: Blob): Promise<void> {
         const source = ctx.createBufferSource();
         source.buffer = buffer;
         source.connect(ctx.destination);
-        source.onended = finish;
+        source.onended = () => finish(true);
         source.start();
+        started = true;
       } catch {
-        finish();
+        finish(false);
       }
     })();
-    window.setTimeout(finish, 20000);
+    window.setTimeout(() => finish(started), 20000);
   });
 }
 
-async function sayOnce(line: string): Promise<void> {
+async function sayOnce(line: string): Promise<boolean> {
   const blob = await fetchClip(line);
-  if (!blob) return;
-  await playClip(blob);
+  if (!blob) return false;
+  return playClip(blob);
 }
 
 /** Queue spoken lines so the microphone stays quiet until she finishes. */
-function speakNova(text: string): Promise<void> {
+function speakNova(text: string): Promise<boolean> {
   const line = text.trim();
-  if (!line || typeof window === "undefined") return Promise.resolve();
+  if (!line || typeof window === "undefined") return Promise.resolve(false);
   const job = speechTail.then(() => sayOnce(line));
   speechTail = job.then(
     () => undefined,
     () => undefined,
   );
-  return job;
+  return job.catch(() => false);
 }
 
 function idlePill(supported: boolean, micOn: boolean): Pill {
@@ -357,13 +359,15 @@ export default function CanvasBoard({ licenseKey }: { licenseKey?: string }) {
           if (speakOn) {
             setPaused(true);
             await new Promise((resolve) => window.setTimeout(resolve, 160));
-            void speakNova(line);
           }
           await insertNote(
             editor,
             `I'm listening — select a question and say '${AGENT_NAME}, help me solve this'.`,
           );
-          if (speakOn) await speechTail;
+          if (speakOn) {
+            const heard = await speakNova(line);
+            if (!heard) showToast("Voice is unavailable.");
+          }
           setPaused(false);
           return;
         }
@@ -453,7 +457,6 @@ export default function CanvasBoard({ licenseKey }: { licenseKey?: string }) {
           return;
         }
         setStatus("writing");
-        const spoken = speakOn ? speakNova(spokenLine(payload)) : Promise.resolve();
         if (completing) {
           await insertCompletion(
             editor,
@@ -464,8 +467,14 @@ export default function CanvasBoard({ licenseKey }: { licenseKey?: string }) {
         } else {
           await insertSolution(editor, payload, captured.bounds, captured.placement);
         }
-        await spoken;
         setStatus(idlePill(speechOkRef.current, micOnRef.current));
+        if (speakOn) {
+          const line = spokenLine(payload);
+          if (line) {
+            const heard = await speakNova(line);
+            if (!heard) showToast("Voice is unavailable.");
+          }
+        }
       } catch {
         dropKey();
         if (autoTarget) {
@@ -485,7 +494,7 @@ export default function CanvasBoard({ licenseKey }: { licenseKey?: string }) {
         }
       }
     },
-    [configured, fail, speakOn],
+    [configured, fail, showToast, speakOn],
   );
   runRef.current = runTranscript;
 
@@ -599,6 +608,7 @@ export default function CanvasBoard({ licenseKey }: { licenseKey?: string }) {
       <div className={styles.stage}>
         <Tldraw
           licenseKey={licenseKey || undefined}
+          persistenceKey="scribo-board"
           onMount={onMount}
           colorScheme="light"
           autoFocus

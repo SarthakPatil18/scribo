@@ -18,6 +18,38 @@ const STAGGER_MS = 40;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function shapesSince(editor: Editor, before: ReadonlySet<TLShapeId>): TLShapeId[] {
+  const created: TLShapeId[] = [];
+  for (const id of editor.getCurrentPageShapeIds()) {
+    if (!before.has(id)) created.push(id);
+  }
+  return created;
+}
+
+/** Frame the question and the shapes just written, without zooming past 100%. */
+function zoomToWork(editor: Editor, source: PageBox, created: TLShapeId[]) {
+  let minX = source.x;
+  let minY = source.y;
+  let maxX = source.maxX;
+  let maxY = source.maxY;
+  for (const id of created) {
+    const box = editor.getShapePageBounds(id);
+    if (!box) continue;
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.maxX);
+    maxY = Math.max(maxY, box.maxY);
+  }
+  editor.zoomToBounds(
+    { x: minX, y: minY, w: Math.max(1, maxX - minX), h: Math.max(1, maxY - minY) },
+    {
+      animation: { duration: 220 },
+      inset: 72,
+      targetZoom: Math.max(1, editor.getZoomLevel()),
+    },
+  );
+}
+
 function boldRichText(text: string): TLRichText {
   return {
     type: "doc",
@@ -156,15 +188,7 @@ export async function insertSolution(
   const originX = placement === "right" ? bounds.maxX + 80 : bounds.x;
   let y = placement === "right" ? bounds.y : bounds.maxY + 80;
   const x = originX;
-
-  const estimatedHeight = blocks.length * 110;
-  const frame = {
-    x: Math.min(bounds.x, x) - 40,
-    y: Math.min(bounds.y, y) - 40,
-    w: Math.max(bounds.maxX, x + 420) - Math.min(bounds.x, x) + 80,
-    h: Math.max(bounds.maxY, y + estimatedHeight) - Math.min(bounds.y, y) + 80,
-  };
-  editor.zoomToBounds(frame, { animation: { duration: 220 }, inset: 72 });
+  const before = new Set(editor.getCurrentPageShapeIds());
 
   let arrowPlaced = false;
   for (const block of blocks) {
@@ -248,6 +272,9 @@ export async function insertSolution(
 
     y += STEP_GAP;
   }
+
+  const created = shapesSince(editor, before);
+  if (created.length > 0) zoomToWork(editor, bounds, created);
 }
 
 function writtenValue(result: AgentSuccess): string {
@@ -272,11 +299,19 @@ export async function insertCompletion(
   const latex = cleanLatex(result.answerLatex || result.answer);
   const plain = writtenValue(result);
   if (!plain && !latex) return;
+  const before = new Set(editor.getCurrentPageShapeIds());
+  const frameWritten = () => {
+    const created = shapesSince(editor, before);
+    if (created.length > 0) zoomToWork(editor, bounds, created);
+  };
   const midY = bounds.y + bounds.h / 2;
   const x = bounds.maxX + (pen ? Math.max(10, pen.glyphH * 0.28) : 14);
   if (pen && plain) {
     const wrote = writeInkValue(editor, plain, { x, midY }, pen);
-    if (wrote) return;
+    if (wrote) {
+      frameWritten();
+      return;
+    }
   }
   if (latex && /\\|_|\^/.test(latex)) {
     const image = await latexToPng(latex);
@@ -293,6 +328,7 @@ export async function insertCompletion(
         altText: plain || latex,
         meta: { createdBy: CREATED_BY },
       });
+      frameWritten();
       return;
     }
   }
@@ -305,6 +341,7 @@ export async function insertCompletion(
     size: "l",
     font: "draw",
   });
+  frameWritten();
 }
 
 export async function insertNote(editor: Editor, text: string) {

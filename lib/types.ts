@@ -1,7 +1,6 @@
 export type AgentSource = "pdf" | "ink" | "viewport";
 
-/** Add `hint` or `check` here later without changing the request shape. */
-export type AgentMode = "solve" | "explain" | "complete";
+export type AgentMode = "solve" | "explain" | "complete" | "hint" | "check";
 
 export type AgentRequest = {
   transcript: string;

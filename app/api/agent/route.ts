@@ -57,6 +57,7 @@ function systemPrompt(): string {
     "You receive an image of a maths question (printed or handwritten) and the student's spoken request.",
     "Solve step by step. Use LaTeX for all math. Keep each step small (one transformation per step).",
     "End with the final answer clearly.",
+    "If the mode is hint or check, follow that mode instead of a full solution.",
     "If the image is unclear or contains no maths question, return ok:false with a short reason in words.",
     "Latex fields are raw LaTeX only: no dollar signs, no \\( \\), no markdown fences.",
     "note is a short plain-language remark, or an empty string when you have nothing to add.",
@@ -69,6 +70,10 @@ function modeInstructions(mode: AgentMode): string {
   switch (mode) {
     case "explain":
       return "Mode is explain. Return exactly one step that explains the question in plain language. Put the explanation in note and any key formula in latex. Still fill answer and answerLatex when a result exists. Do not return a multi-step solution.";
+    case "hint":
+      return "Mode is hint. Give only the single next step, then stop. Do not finish the problem and do not reveal the final answer. Return exactly one step. Put that next move in latex and a short plain-language nudge in note. Leave answer and answerLatex empty. speech is one short sentence about that next step only, with no final result.";
+    case "check":
+      return "Mode is check. The student has written their own work. Say whether it is right and what to fix. Do not rewrite a full solution. Return exactly one step. Put the verdict in note, in plain language. latex may hold a small correction, or be empty when the work is right. answer is Correct, or a few words naming the fix, not a derivation. answerLatex is empty unless a tiny correction is clearer as math. speech is one short spoken sentence with the verdict.";
     case "solve":
       return "Mode is solve. Return the worked solution, one transformation per step.";
     case "complete":
@@ -152,14 +157,25 @@ function normalize(raw: unknown, mode: AgentMode): AgentResponse {
     };
   }
 
-  const limit = mode === "explain" ? 1 : MAX_STEPS;
+  const limit = mode === "explain" || mode === "hint" || mode === "check" ? 1 : MAX_STEPS;
+  let limited = steps.slice(0, limit);
+  const speech = asString(record.speech);
+  if ((mode === "hint" || mode === "check") && limited.length === 0 && speech) {
+    limited = [
+      {
+        title: mode === "hint" ? "Hint" : "Check",
+        latex: "",
+        note: speech,
+      },
+    ];
+  }
   return {
     ok: true,
     problem: asString(record.problem),
-    steps: steps.slice(0, limit),
-    answer: asString(record.answer),
-    answerLatex: asString(record.answerLatex),
-    speech: asString(record.speech),
+    steps: limited,
+    answer: mode === "hint" ? "" : asString(record.answer),
+    answerLatex: mode === "hint" ? "" : asString(record.answerLatex),
+    speech,
     uncertain: Boolean(record.uncertain),
   };
 }
@@ -217,7 +233,7 @@ export async function POST(request: Request) {
   }
 
   const sources: AgentSource[] = ["pdf", "ink", "viewport"];
-  const modes: AgentMode[] = ["solve", "explain", "complete"];
+  const modes: AgentMode[] = ["solve", "explain", "complete", "hint", "check"];
   if (!body || typeof body.transcript !== "string" || !body.transcript.trim()) {
     return bad(`Tell ${AGENT_NAME} what you want solved.`);
   }
