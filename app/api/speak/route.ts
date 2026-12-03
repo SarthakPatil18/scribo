@@ -78,7 +78,9 @@ export async function POST(request: Request) {
           generationConfig: {
             responseModalities: ["AUDIO"],
             speechConfig: {
-              voiceConfig: { voice: VOICE },
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: VOICE },
+              },
             },
           },
         }),
