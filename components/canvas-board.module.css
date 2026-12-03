@@ -1,0 +1,272 @@
+.board {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  color: #111;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.board :global(.tl-background) {
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    #00000022 31px,
+    #00000022 32px
+  );
+}
+
+.board :global(.tlui-layout__top) {
+  margin-top: 60px;
+}
+
+.withBanner :global(.tlui-layout__top),
+.withTip :global(.tlui-layout__top) {
+  margin-top: 100px;
+}
+
+.withBanner.withTip :global(.tlui-layout__top) {
+  margin-top: 140px;
+}
+
+.topbar {
+  position: absolute;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: #fff;
+  border-bottom: 1px solid #111;
+}
+
+.brandBlock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wordmark {
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-size: 16px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #111;
+  background: #fff;
+  color: #111;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.listening {
+  color: #166534;
+  border-color: #166534;
+  background: #f0fdf4;
+}
+
+.thinking {
+  color: #a16207;
+  border-color: #a16207;
+  background: #fefce8;
+}
+
+.writing {
+  color: #1d4ed8;
+  border-color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.muted,
+.unsupported {
+  color: #52525b;
+  border-color: #a1a1aa;
+  background: #fafafa;
+}
+
+.error {
+  color: #fff;
+  border-color: #b91c1c;
+  background: #dc2626;
+}
+
+.heard {
+  color: #52525b;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #111;
+  background: #fff;
+  color: #111;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.buttonOn {
+  background: #111;
+  color: #fff;
+}
+
+.tip {
+  position: absolute;
+  z-index: 39;
+  top: 56px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  color: #111;
+  border-bottom: 1px solid #111;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.withBanner .tip {
+  top: 96px;
+}
+
+.tip button {
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.banner {
+  position: absolute;
+  z-index: 40;
+  top: 56px;
+  left: 0;
+  right: 0;
+  background: #dc2626;
+  color: #fff;
+  text-align: center;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+
+.toast {
+  position: absolute;
+  z-index: 41;
+  top: 108px;
+  left: 14px;
+  max-width: min(360px, calc(100% - 28px));
+  background: #b91c1c;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.fallback {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 24px));
+}
+
+.fallback input {
+  width: 100%;
+  border: 1px solid #111;
+  background: #fff;
+  color: #111;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.fallback input:focus {
+  box-shadow: inset 0 0 0 1px #111;
+}
+
+.file {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .brandBlock {
+    flex-wrap: wrap;
+  }
+
+  .heard {
+    display: none;
+  }
+
+  .wordmark {
+    width: 100%;
+  }
+
+  .fallback {
+    bottom: 88px;
+  }
+}

@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Scribo
 
-## Getting Started
+Write. Explore. Understand.
 
-First, run the development server:
+A whiteboard where Scribo solves a maths question in place. Upload a PDF or write on the canvas, mark the question, then ask out loud or by typing.
+
+## Run
+
+```bash
+npm install
+```
+
+Create `.env.local` in the project root:
+
+```bash
+GEMINI_API_KEY=your_key_here
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The canvas is at `/canvas`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Voice input uses the browser Web Speech API and works in Chrome and Edge. The text field at the bottom of the canvas works in every browser. If `GEMINI_API_KEY` is missing, the app still loads and shows a red banner: “Scribo is offline: add GEMINI_API_KEY”.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+A three-page worksheet is included at `public/sample-math.pdf`. Regenerate it with `npm run sample-pdf`.
 
-## Learn More
+## Ask Scribo
 
-To learn more about Next.js, take a look at the following resources:
+1. Upload a PDF, or write an equation with the draw tool.
+2. Drag a selection around one question. A rough box is enough. You can also draw a rectangle around the question and select that rectangle.
+3. Say “Scribo, help me solve this question”, or type it and press Enter.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Scribo writes the steps to the right of a printed question and below handwriting. Say “explain this” or “what is this” for a short explanation instead of a full solution. “Scribo” on its own drops a listening note and does not call the model.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The mic is on when the canvas opens. Mute it with the mic button. Typing still works while muted. Scribo answers in a natural voice as soon as it has one. Turn that off with Read aloud.
 
-## Deploy on Vercel
+Stop at an equals sign and Scribo fills in the value beside it. Write `2 + 3 =`, draw the equals mark, or say “two plus three is equal to”.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The agent name is `AGENT_NAME` in `lib/agent-name.ts`.
